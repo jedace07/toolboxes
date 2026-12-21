@@ -36,7 +36,12 @@ jobs:
           - is_latest_version: true
             is_stable_version: true
     steps:
-      - name: Maximize build space
+      - name: Free runner disk space
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6 # v10
+        with:
+          extra-squeeze: true
+
+      - name: Configure container storage
         uses: ublue-os/container-storage-action@dc1f4c8f17b672069e921f001132f7cf98a423a6
 
       # Checkout push-to-registry action GitHub repository
@@ -122,6 +127,32 @@ jobs:
           build-args: |
             BASE_IMAGE=${{ env.BASE_IMAGE }}
             SOURCE_DATE_EPOCH=${{ steps.epoch.outputs.epoch }}
+
+      - name: Verify desktop variant
+        env:
+          BUILT_IMAGE: ${{ steps.build_image.outputs.image-with-tag }}
+        run: |
+          [[ "$(podman image inspect --format '{{ index .Config.Labels "name" }}' "$BUILT_IMAGE")" == "$IMAGE_NAME" ]]
+          podman run --rm --network=none --entrypoint=/bin/sh "$BUILT_IMAGE" -ec '
+            case "$1" in
+              steambox)
+                pacman -Q xdg-desktop-portal-kde
+                forbidden=xdg-desktop-portal-gnome
+                ;;
+              steambox-gnome)
+                pacman -Q xdg-desktop-portal-gnome xdg-desktop-portal-gtk
+                forbidden=xdg-desktop-portal-kde
+                ;;
+              *) exit 1 ;;
+            esac
+            if pacman -Q "$forbidden" >/dev/null 2>&1; then
+              echo "Unexpected portal package: $forbidden" >&2
+              exit 1
+            fi
+          ' sh "$IMAGE_NAME"
+
+      - name: Remove exported archive
+        run: rm -f out.ociarchive
 
       # Workaround bug where capital letters in your GitHub username make it impossible to push to GHCR.
       # https://github.com/macbre/push-to-ghcr/issues/12

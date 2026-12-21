@@ -20,7 +20,6 @@ RUN pacman -Syu \
         lib32-pipewire \
         lib32-pipewire-jack \
         lib32-libpulse \
-        lib32-openal \
         xdg-desktop-portal-kde \
         vim \
         nano \
@@ -37,10 +36,12 @@ RUN pacman -Syu \
         libbsd \
         noto-fonts-cjk \
         glibc-locales \
+        simde \
         --noconfirm && \
     pacman -S \
         steam \
         lutris \
+        protontricks \
         mangohud \
         lib32-mangohud \
         --noconfirm && \
@@ -60,7 +61,6 @@ RUN useradd -m --shell=/bin/bash build && usermod -L build && \
 USER build
 WORKDIR /home/build
 RUN paru -S \
-        aur/protontricks \
         aur/vkbasalt \
         aur/lib32-vkbasalt \
         aur/obs-vkcapture-git \
