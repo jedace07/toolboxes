@@ -14,7 +14,7 @@ on:
 permissions: {}
 
 env:
-    IMAGE_REGISTRY: ghcr.io/${{ github.repository }}-local
+    IMAGE_REGISTRY: ghcr.io/${{ github.repository }}-demo
 
 jobs:
   push-ghcr:

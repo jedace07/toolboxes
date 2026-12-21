@@ -15,7 +15,7 @@ permissions: {}
 
 env:
     IMAGE_TAGS: latest
-    IMAGE_REGISTRY: ghcr.io/${{ github.repository }}-local
+    IMAGE_REGISTRY: ghcr.io/${{ github.repository }}-demo
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}

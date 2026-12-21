@@ -1,4 +1,7 @@
 # toolboxes
+
+> **Unofficial test builds** · [Verify and try the signed demo images](DEMO.md) · [View the combined patches without fork signing](https://github.com/jedace07/toolboxes/tree/integration/full)
+
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ublue-os/toolboxes/badge)](https://scorecard.dev/viewer/?uri=github.com/ublue-os/toolboxes)
 
 Centralized repository of containers designed for Toolbox/Distrobox with batteries included. These toolboxes strive for:
