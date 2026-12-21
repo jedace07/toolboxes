@@ -16,7 +16,7 @@ permissions: {}
 env:
   IMAGE_NAME: debian-toolbox
   IMAGE_TAGS: latest
-  IMAGE_REGISTRY: ghcr.io/${{ github.repository_owner }}
+  IMAGE_REGISTRY: ghcr.io/${{ github.repository }}-local
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
@@ -24,12 +24,13 @@ concurrency:
 
 jobs:
   push-ghcr:
+    if: github.repository == 'jedace07/toolboxes' && github.ref == 'refs/heads/local/cosign' && github.event_name == 'workflow_dispatch'
+    environment: local-cosign
     name: Build and push image
     runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: write
-      id-token: write
     strategy:
       fail-fast: false
     steps:
@@ -59,7 +60,7 @@ jobs:
 
       - name: Compute SOURCE_DATE_EPOCH
         id: epoch
-        run: echo "epoch=$(date -d '${{ github.event.head_commit.timestamp }}' +%s)" >> $GITHUB_OUTPUT
+        run: printf 'epoch=%s\n' "$(git show -s --format=%ct HEAD)" >> "$GITHUB_OUTPUT"
 
       # Build image using Buildah action
       - name: Build Image
@@ -116,16 +117,13 @@ jobs:
         with:
           cosign-release: "v2.6.1"
 
-      - name: Sign container image
+      - name: Sign and verify container image
         if: github.event_name != 'pull_request'
-        run: |
-          echo "${{ env.COSIGN_PRIVATE_KEY }}" > cosign.key
-          wc -c cosign.key
-          cosign sign -y --key cosign.key ${{ steps.registry_case.outputs.lowercase }}/${{ env.IMAGE_NAME }}@${TAGS}
+        run: bash .github/scripts/sign-image.sh
         env:
-          TAGS: ${{ steps.push.outputs.digest }}
-          COSIGN_EXPERIMENTAL: false
+          IMAGE_DIGEST: ${{ steps.push.outputs.digest }}
           COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
 
       - name: Echo outputs
         env:
