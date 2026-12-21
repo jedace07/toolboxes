@@ -26,6 +26,10 @@ while IFS= read -r metadata; do
         : > "$tmp/env"
         (cd "$tmp"; GITHUB_ENV="$tmp/env" bash -e -c "$read_step")
         grep -Fxq "BASE_IMAGE=${reference%@*}" "$tmp/env"
+        if [[ "$name" == fedora-toolbox ]]; then
+            tag=${reference%@*}
+            grep -Fxq "IMAGE_TAGS=${tag##*:} latest" "$tmp/env"
+        fi
     done
     for event in pull_request push; do
         yq -e ".on.$event.paths | contains([\"$directory/**\", \".github/workflows/build-$name.yml\"])" "$workflow" >/dev/null
