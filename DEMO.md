@@ -8,7 +8,7 @@ The public key here belongs to this fork. Keep your existing Universal Blue trus
 ## Try a box
 
 Choose a name from the list below. All images use the prefix
-`ghcr.io/jedace07/toolboxes-demo/` and the tag `latest`.
+`ghcr.io/jedace07/toolboxes/` and the tag `latest`.
 
 - `arch-toolbox`, `debian-toolbox`, `fedora-toolbox` (also tagged `45`), `ubuntu-toolbox`
 - `wolfi-toolbox`, `wolfi-dx-toolbox`
@@ -25,7 +25,7 @@ Distrobox shares your home directory. Use a new name to keep existing boxes.
 (
   set -euo pipefail
   name=arch-toolbox
-  image="ghcr.io/jedace07/toolboxes-demo/$name"
+  image="ghcr.io/jedace07/toolboxes/$name"
   key=$(mktemp)
   trap 'rm -f "$key"' EXIT
   curl -fsSL https://raw.githubusercontent.com/jedace07/toolboxes/61e37b2edeed7b687960fc0f61720253f974ebab/cosign.pub -o "$key"
